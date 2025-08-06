@@ -412,23 +412,3 @@ NODE_ENV=production
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
-## 🤝 Contribución
-
-1. Fork el proyecto
-2. Crear una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abrir un Pull Request
-
-## 📄 Licencia
-
-Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
-
-## 📞 Soporte
-
-Para soporte técnico o preguntas sobre el proyecto, contactar al equipo de desarrollo.
-
----
-
-**Desarrollado para CONAGUA** 🌊
-
