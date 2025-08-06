@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # Base de datos SQLite (se monta como volumen para persistencia)
+  database:
+    image: alpine:latest
+    volumes:
+      - ./database:/data
+    command: sh -c "mkdir -p /data && touch /data/crm_conagua.db && tail -f /dev/null"
+    networks:
+      - crm-network
+
+  # Backend NestJS
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./database:/app/database
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=file:/app/database/crm_conagua.db
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - PORT=3001
+    depends_on:
+      - database
+    networks:
+      - crm-network
+    command: npm run start:dev
+
+  # Frontend NextJS
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - crm-network
+    command: npm run dev
+
+networks:
+  crm-network:
+    driver: bridge
+
+volumes:
+  database_data: 
