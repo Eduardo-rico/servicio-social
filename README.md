@@ -53,63 +53,233 @@ Sistema CRM completo para la gestión de trámites de CONAGUA, desarrollado con 
 
 ## 📋 Requisitos Previos
 
-- Docker y Docker Compose
-- Node.js 18+ (para desarrollo local)
-- npm o yarn
+### Software Necesario
+- **Docker Desktop**: [Descargar aquí](https://www.docker.com/products/docker-desktop/)
+- **Git**: [Descargar aquí](https://git-scm.com/downloads)
+- **Editor de código**: VS Code recomendado
 
-## 🚀 Instalación y Configuración
-
-### 1. Clonar el repositorio
+### Verificar Instalación
 ```bash
-git clone <repository-url>
+# Verificar Docker
+docker --version
+docker-compose --version
+
+# Verificar Git
+git --version
+```
+
+## 🚀 Instalación Completa desde Cero
+
+### Paso 1: Clonar el Repositorio
+```bash
+# Clonar el proyecto
+git clone <URL_DEL_REPOSITORIO>
 cd crm-conagua
+
+# Verificar que estás en el directorio correcto
+ls -la
+# Deberías ver: backend/, frontend/, docker-compose.yml, README.md
 ```
 
-### 2. Configurar variables de entorno
+### Paso 2: Verificar Estructura del Proyecto
 ```bash
-# Crear archivo .env en el directorio raíz
-cp .env.example .env
+# Verificar que todos los archivos estén presentes
+tree -L 2
+# O en Windows:
+# dir /s
+
+# Deberías ver algo como:
+# .
+# ├── backend/
+# ├── frontend/
+# ├── docker-compose.yml
+# ├── README.md
+# └── .gitignore
 ```
 
-### 3. Ejecutar con Docker Compose
+### Paso 3: Iniciar Docker Desktop
+1. Abrir Docker Desktop
+2. Esperar a que el ícono de Docker esté verde (Docker está ejecutándose)
+3. Verificar en terminal:
 ```bash
-# Construir y ejecutar todos los servicios
+docker info
+```
+
+### Paso 4: Construir y Ejecutar el Proyecto
+```bash
+# Construir todas las imágenes y ejecutar servicios
 docker-compose up --build
 
-# O ejecutar en segundo plano
+# Si quieres ejecutar en segundo plano (recomendado):
 docker-compose up -d --build
 ```
 
-### 4. Inicializar la base de datos
+### Paso 5: Verificar que los Servicios Estén Ejecutándose
+```bash
+# Ver el estado de los contenedores
+docker-compose ps
+
+# Ver logs en tiempo real
+docker-compose logs -f
+
+# Deberías ver algo como:
+# Name                    Command               State           Ports
+# crm-conagua-backend-1   npm run start:dev     Up      0.0.0.0:3001->3001/tcp
+# crm-conagua-frontend-1  npm run dev           Up      0.0.0.0:3000->3000/tcp
+# crm-conagua-database-1  sh -c mkdir -p /data  Up
+```
+
+### Paso 6: Inicializar la Base de Datos
+```bash
+# Ejecutar migraciones de Prisma
+docker-compose exec backend npm run prisma:migrate
+
+# Generar el cliente de Prisma
+docker-compose exec backend npm run prisma:generate
+
+# Poblar la base de datos con datos de ejemplo
+docker-compose exec backend npm run db:seed
+```
+
+### Paso 7: Verificar que Todo Funcione
+1. **Frontend**: Abrir http://localhost:3000 en tu navegador
+2. **Backend API**: Abrir http://localhost:3001 en tu navegador
+3. **Documentación API**: Abrir http://localhost:3001/api en tu navegador
+
+## 🔐 Credenciales de Acceso
+
+### 👤 Usuario Administrador
+- **Usuario**: `admin`
+- **Contraseña**: `admin123`
+- **Email**: `admin@conagua.gob.mx`
+- **Rol**: ADMIN (acceso completo al sistema)
+
+### 👤 Usuario Regular
+- **Usuario**: `usuario`
+- **Contraseña**: `user123`
+- **Email**: `usuario@conagua.gob.mx`
+- **Rol**: USER (gestión de sus propios clientes y procedimientos)
+
+## 🌐 URLs de Acceso
+
+- **🎨 Aplicación Web**: http://localhost:3000
+- **🔧 API Backend**: http://localhost:3001
+- **📚 Documentación API**: http://localhost:3001/api
+- **🗄️ Prisma Studio** (opcional): http://localhost:5555
+
+## 🚨 Solución de Problemas Comunes
+
+### Error: "Port already in use"
+```bash
+# Verificar qué está usando el puerto
+lsof -i :3000
+lsof -i :3001
+
+# Detener servicios que usen esos puertos
+docker-compose down
+```
+
+### Error: "Docker daemon not running"
+1. Abrir Docker Desktop
+2. Esperar a que inicie completamente
+3. Verificar: `docker info`
+
+### Error: "Permission denied"
+```bash
+# En Linux/Mac, dar permisos de ejecución
+chmod +x docker-compose.yml
+```
+
+### Error: "Database connection failed"
+```bash
+# Reiniciar solo la base de datos
+docker-compose restart database
+
+# O reiniciar todo
+docker-compose down
+docker-compose up -d
+```
+
+### Error: "Node modules not found"
+```bash
+# Reconstruir las imágenes
+docker-compose down
+docker-compose build --no-cache
+docker-compose up -d
+```
+
+## 🛠️ Comandos Útiles
+
+### Gestión de Contenedores
+```bash
+# Ver logs en tiempo real
+docker-compose logs -f
+
+# Ver logs de un servicio específico
+docker-compose logs -f backend
+docker-compose logs -f frontend
+
+# Detener todos los servicios
+docker-compose down
+
+# Detener y eliminar volúmenes (cuidado: borra la base de datos)
+docker-compose down -v
+
+# Reiniciar servicios
+docker-compose restart
+```
+
+### Base de Datos
 ```bash
 # Ejecutar migraciones
 docker-compose exec backend npm run prisma:migrate
 
-# Generar cliente Prisma
-docker-compose exec backend npm run prisma:generate
+# Resetear base de datos
+docker-compose exec backend npm run prisma:migrate:reset
 
-# Poblar datos de ejemplo
+# Abrir Prisma Studio
+docker-compose exec backend npm run prisma:studio
+
+# Ver datos de ejemplo
 docker-compose exec backend npm run db:seed
 ```
 
-## 🌐 Acceso a la Aplicación
+### Desarrollo
+```bash
+# Entrar al contenedor del backend
+docker-compose exec backend sh
 
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:3001
-- **Documentación API**: http://localhost:3001/api
-- **Prisma Studio**: http://localhost:5555 (opcional)
+# Entrar al contenedor del frontend
+docker-compose exec frontend sh
 
-## 👤 Credenciales de Prueba
+# Ver archivos de logs
+docker-compose exec backend cat /app/logs/app.log
+```
 
-### Usuario Administrador
-- **Usuario**: admin
-- **Contraseña**: admin123
-- **Email**: admin@conagua.gob.mx
+## 📱 Primeros Pasos en la Aplicación
 
-### Usuario Regular
-- **Usuario**: usuario
-- **Contraseña**: user123
-- **Email**: usuario@conagua.gob.mx
+1. **Abrir la aplicación**: http://localhost:3000
+2. **Iniciar sesión** con las credenciales proporcionadas
+3. **Explorar el dashboard** para ver las estadísticas
+4. **Crear un cliente** desde la sección "Clientes"
+5. **Crear un procedimiento** desde la sección "Procedimientos"
+6. **Explorar la documentación API**: http://localhost:3001/api
+
+## 🔄 Actualizar el Proyecto
+
+```bash
+# Detener servicios
+docker-compose down
+
+# Obtener cambios del repositorio
+git pull origin main
+
+# Reconstruir y ejecutar
+docker-compose up --build -d
+
+# Actualizar base de datos si hay cambios
+docker-compose exec backend npm run prisma:migrate
+```
 
 ## 📊 Estructura de la Base de Datos
 
